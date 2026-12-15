@@ -1,35 +1,40 @@
 #include "shell.h"
 
 /**
- * execute_command - Execute a command
- * @command: Command entered by the user
- * @program_name: Name of the shell program
+ * execute_command - Execute a single command in a child process
+ * @command: Command string entered by the user
+ * @program_name: Shell program name (argv[0])
  *
- * Return: Nothing
+ * Return: exit status of the command, or -1 if fork fails
  */
-void execute_command(char *command, char *program_name)
+int execute_command(char *command, char *program_name)
 {
 	pid_t pid;
-	char *args[2];
+	char *argv[2];
+	int status;
 
-	args[0] = command;
-	args[1] = NULL;
+	argv[0] = command;
+	argv[1] = NULL;
 
 	pid = fork();
-
 	if (pid == -1)
 	{
 		perror(program_name);
-		return;
+		return (-1);
 	}
 
 	if (pid == 0)
 	{
-		execve(command, args, environ);
-		perror(program_name);
-		exit(EXIT_FAILURE);
+		if (execve(argv[0], argv, environ) == -1)
+		{
+			fprintf(stderr, "%s: 1: %s: not found\n",
+				program_name, argv[0]);
+			_exit(127);
+		}
 	}
-
-	if (waitpid(pid, NULL, 0) == -1)
-		perror(program_name);
+	else
+	{
+		waitpid(pid, &status, 0);
+	}
+	return (WEXITSTATUS(status));
 }
