@@ -22,14 +22,25 @@ How It Works
 Files
 <!-- Chaque fichier du projet et son rôle (à faire quand le code est terminé) -->
 
-Man Page
-<!-- Comment l'ouvrir -->
+## Man Page
+
+To access the manual page of the Simple Shell, run:
+
+```bash
+man ./man_1_simple_shell
+```
 
 Limitations
 <!-- À faire quand le code est terminé -->
 
-Resources
-<!-- Liens -->
+## Resources
 
-Authors
-<!-- Les deux noms -->
+- [Unix Shell](https://en.wikipedia.org/wiki/Unix_shell)
+- [Linux Manual Pages](https://man7.org/linux/man-pages/)
+- [GNU C Library](https://www.gnu.org/software/libc/manual/)
+- [Betty Coding Style](https://github.com/holbertonschool/Betty)
+
+## Authors
+
+- [Océane Marcellin](Oceane74.marcellin@gmail.com)
+- [David Bochet](davidbochet45@gmail.com)
