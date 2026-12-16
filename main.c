@@ -1,6 +1,26 @@
 #include "shell.h"
 
 /**
+ * trim_command - Remove leading and trailing whitespace
+ * @line: Command string
+ *
+ * Return: Trimmed command
+ */
+static char *trim_command(char *line)
+{
+	char *command;
+	size_t end;
+
+	command = line + strspn(line, " \t\n");
+	end = strlen(command);
+
+	while (end > 0 && strchr(" \t\n", command[end - 1]))
+		command[--end] = '\0';
+
+	return (command);
+}
+
+/**
  * main - Entry point of the simple shell
  * @argc: Number of arguments
  * @argv: Array of arguments
@@ -20,27 +40,26 @@ int main(int argc, char **argv)
 	while (1)
 	{
 		if (isatty(STDIN_FILENO))
-			write(STDOUT_FILENO, "#cisfun$ ", 9);
+			write(STDOUT_FILENO, "#cisfun$ ", 9 - 1);
 
 		nread = getline(&line, &len, stdin);
 		if (nread == -1)
 			break;
 
-		command = line + strspn(line, " \t\n");
+		command = trim_command(line);
 		if (*command == '\0')
 			continue;
-
-		command[strlen(command) -
-			strspn(command + strlen(command), " \t\n")] = '\0';
-
-		while (strlen(command) > 0 &&
-		       strchr(" \t\n", command[strlen(command) - 1]))
-			command[strlen(command) - 1] = '\0';
 
 		if (strcmp(command, "exit") == 0)
 			break;
 
-		status = execute_command(command, argv[0]);
+		if (strcmp(command, "env") == 0)
+		{
+			status = print_env();
+			fflush(stdout);
+		}
+		else
+			status = execute_command(command, argv[0]);
 	}
 
 	free(line);
