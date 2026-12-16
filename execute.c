@@ -23,17 +23,52 @@ static int get_exit_status(pid_t pid)
 }
 
 /**
+ * command_error - Display a command error
+ * @program_name: Shell program name
+ * @command: Command name
+ * @line_number: Current line number
+ * @error: Error number
+ *
+ * Return: Appropriate exit status
+ */
+static int command_error(char *program_name, char *command,
+		int line_number, int error)
+{
+	if (error == EACCES || error == EPERM)
+	{
+		fprintf(stderr, "%s: %d: %s: Permission denied\n",
+			program_name, line_number, command);
+		return (126);
+	}
+
+	if (error == ENOENT || error == ENOTDIR)
+	{
+		fprintf(stderr, "%s: %d: %s: not found\n",
+			program_name, line_number, command);
+		return (127);
+	}
+
+	fprintf(stderr, "%s: %d: %s: %s\n",
+		program_name, line_number, command, strerror(error));
+
+	return (error == ENOMEM ? 1 : 126);
+}
+
+/**
  * run_command - Execute a command in a child process
  * @argv: Array of arguments
  * @full_path: Full path of the command
  * @program_name: Shell program name
+ * @line: Original input buffer
+ * @line_number: Current line number
  *
  * Return: Exit status of the command
  */
 static int run_command(char **argv, char *full_path,
-		char *program_name)
+		char *program_name, char *line, int line_number)
 {
 	pid_t pid;
+	int status;
 
 	pid = fork();
 	if (pid == -1)
@@ -45,11 +80,12 @@ static int run_command(char **argv, char *full_path,
 	if (pid == 0)
 	{
 		execve(full_path, argv, environ);
-		fprintf(stderr, "%s: 1: %s: not found\n",
-			program_name, argv[0]);
+		status = command_error(program_name, argv[0],
+				       line_number, errno);
 		free(full_path);
 		free(argv);
-		_exit(127);
+		free(line);
+		_exit(status);
 	}
 
 	return (get_exit_status(pid));
@@ -59,10 +95,13 @@ static int run_command(char **argv, char *full_path,
  * execute_command - Execute a command with arguments
  * @command: Command string entered by the user
  * @program_name: Shell program name
+ * @line: Original input buffer
+ * @line_number: Current line number
  *
  * Return: Exit status of the command
  */
-int execute_command(char *command, char *program_name)
+int execute_command(char *command, char *program_name,
+		    char *line, int line_number)
 {
 	char **argv;
 	char *full_path;
@@ -81,13 +120,14 @@ int execute_command(char *command, char *program_name)
 	full_path = find_path(argv[0]);
 	if (full_path == NULL)
 	{
-		fprintf(stderr, "%s: 1: %s: not found\n",
-			program_name, argv[0]);
+		status = command_error(program_name, argv[0],
+				       line_number, errno);
 		free(argv);
-		return (127);
+		return (status);
 	}
 
-	status = run_command(argv, full_path, program_name);
+	status = run_command(argv, full_path, program_name,
+			     line, line_number);
 
 	free(full_path);
 	free(argv);

@@ -32,20 +32,18 @@ int main(int argc, char **argv)
 	char *line = NULL;
 	char *command;
 	size_t len = 0;
-	ssize_t nread;
-	int status = 0;
+	int status = 0, line_number = 0;
 
 	(void)argc;
-
 	while (1)
 	{
 		if (isatty(STDIN_FILENO))
-			write(STDOUT_FILENO, "#cisfun$ ", 9 - 1);
+			write(STDOUT_FILENO, "#cisfun$ ", 9);
 
-		nread = getline(&line, &len, stdin);
-		if (nread == -1)
+		if (getline(&line, &len, stdin) == -1)
 			break;
 
+		line_number++;
 		command = trim_command(line);
 		if (*command == '\0')
 			continue;
@@ -59,7 +57,8 @@ int main(int argc, char **argv)
 			fflush(stdout);
 		}
 		else
-			status = execute_command(command, argv[0]);
+			status = execute_command(command, argv[0],
+						 line, line_number);
 	}
 
 	free(line);
