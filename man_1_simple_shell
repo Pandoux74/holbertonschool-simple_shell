@@ -1,15 +1,107 @@
-.TH HSH 1
+
+.TH HSH 1 "December 2026" "1.0" "Simple Shell Manual"
 .SH NAME
-hsh \- Simple Shell
+hsh \- simple UNIX command interpreter
 .SH SYNOPSIS
 .B ./hsh
 .SH DESCRIPTION
-A simple UNIX command interpreter written in C
-as part of the Holberton School curriculum.
-.SH OPTIONS
-.SH EXAMPLES
+.B hsh
+is a simple UNIX command interpreter written in C as part of the
+Holberton School curriculum.
+.PP
+The shell reads commands from standard input, interprets them,
+and executes them using child processes.
+.SH MODES
+.TP
+.B Interactive mode
+Displays the prompt #cisfun$ and waits for user input.
+.TP
+.B Non-interactive mode
+Reads commands from standard input without displaying a prompt.
+.SH FEATURES
+.IP \(bu 2
+Execution of commands using absolute and relative paths.
+.IP \(bu 2
+Command lookup using the PATH environment variable.
+.IP \(bu 2
+Support for commands with multiple arguments.
+.IP \(bu 2
+Handling of empty lines, spaces and tabs.
+.IP \(bu 2
+Error handling and exit status management.
+.IP \(bu 2
+Dynamic memory management.
+.SH BUILT-IN COMMANDS
+.TP
+.B exit
+Exits the shell with the status of the last executed command.
+.TP
+.B env
+Displays the current environment variables.
+.SH ENVIRONMENT
+.TP
+.B PATH
+Contains the directories searched for executable commands.
+Empty entries represent the current directory.
 .SH EXIT STATUS
-.SH SEE ALSO
-.BR sh (1)
+.TP
+.B 0
+Successful execution.
+.TP
+.B 1
+General internal error.
+.TP
+.B 126
+Command found but cannot be executed.
+.TP
+.B 127
+Command not found.
+.PP
+The shell also returns the exit status of executed commands.
+.SH EXAMPLES
+Start the shell:
+.PP
+.nf
+./hsh
+.fi
+.PP
+Execute a command in interactive mode:
+.PP
+.nf
+#cisfun$ ls -la
+.fi
+.PP
+Execute a command in non-interactive mode:
+.PP
+.nf
+echo "ls -la" | ./hsh
+.fi
+.PP
+Display environment variables:
+.PP
+.nf
+#cisfun$ env
+.fi
+.PP
+Exit the shell:
+.PP
+.nf
+#cisfun$ exit
+.fi
+.SH ERRORS
+Error messages are written to standard error and include the
+program name, input line number and command name.
+.SH LIMITATIONS
+The shell does not implement pipes, redirections, logical
+operators, wildcard expansion, advanced quoting or job control.
 .SH AUTHORS
-Océane Marcellin and David Bochet.
+Oceane Marcellin and David Bochet.
+.SH SEE ALSO
+.BR sh (1),
+.BR fork (2),
+.BR execve (2),
+.BR waitpid (2),
+.BR access (2),
+.BR getline (3),
+.BR malloc (3),
+.BR free (3)
