@@ -10,6 +10,7 @@
 int main(int argc, char **argv)
 {
 	char *line = NULL;
+	char *command;
 	size_t len = 0;
 	ssize_t nread;
 	int status = 0;
@@ -22,17 +23,24 @@ int main(int argc, char **argv)
 			write(STDOUT_FILENO, "#cisfun$ ", 9);
 
 		nread = getline(&line, &len, stdin);
-
 		if (nread == -1)
 			break;
 
-		if (nread > 0 && line[nread - 1] == '\n')
-			line[nread - 1] = '\0';
-
-		if (line[0] == '\0')
+		command = line + strspn(line, " \t\n");
+		if (*command == '\0')
 			continue;
 
-		status = execute_command(line, argv[0]);
+		command[strlen(command) -
+			strspn(command + strlen(command), " \t\n")] = '\0';
+
+		while (strlen(command) > 0 &&
+		       strchr(" \t\n", command[strlen(command) - 1]))
+			command[strlen(command) - 1] = '\0';
+
+		if (strcmp(command, "exit") == 0)
+			break;
+
+		status = execute_command(command, argv[0]);
 	}
 
 	free(line);
