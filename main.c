@@ -5,13 +5,14 @@
  * @argc: Number of arguments
  * @argv: Array of arguments
  *
- * Return: Always 0
+ * Return: Exit status of the last command
  */
 int main(int argc, char **argv)
 {
 	char *line = NULL;
 	size_t len = 0;
 	ssize_t nread;
+	int status = 0;
 
 	(void)argc;
 
@@ -31,9 +32,9 @@ int main(int argc, char **argv)
 		if (line[0] == '\0')
 			continue;
 
-		execute_command(line, argv[0]);
+		status = execute_command(line, argv[0]);
 	}
 
 	free(line);
-	return (0);
+	return (status);
 }
