@@ -1,3 +1,4 @@
+
 #include "shell.h"
 
 /**
@@ -11,9 +12,11 @@ static char *trim_command(char *line)
 	char *command;
 	size_t end;
 
-	command = line + strspn(line, " \t\n");
-	end = strlen(command);
+	command = line;
+	while (*command == ' ' || *command == '\t' || *command == '\n')
+		command++;
 
+	end = strlen(command);
 	while (end > 0 && strchr(" \t\n", command[end - 1]))
 		command[--end] = '\0';
 
