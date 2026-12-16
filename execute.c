@@ -23,34 +23,22 @@ static int get_exit_status(pid_t pid)
 }
 
 /**
- * execute_command - Execute a command in a child process
- * @command: Command string entered by the user
- * @program_name: Shell program name (argv[0])
+ * run_command - Execute a command in a child process
+ * @argv: Array of arguments
+ * @full_path: Full path of the command
+ * @program_name: Shell program name
  *
  * Return: Exit status of the command
  */
-int execute_command(char *command, char *program_name)
+static int run_command(char **argv, char *full_path,
+		char *program_name)
 {
 	pid_t pid;
-	char *argv[2];
-	char *full_path;
-
-	full_path = find_path(command);
-	if (full_path == NULL)
-	{
-		fprintf(stderr, "%s: 1: %s: not found\n",
-			program_name, command);
-		return (127);
-	}
-
-	argv[0] = command;
-	argv[1] = NULL;
 
 	pid = fork();
 	if (pid == -1)
 	{
 		perror(program_name);
-		free(full_path);
 		return (1);
 	}
 
@@ -58,11 +46,51 @@ int execute_command(char *command, char *program_name)
 	{
 		execve(full_path, argv, environ);
 		fprintf(stderr, "%s: 1: %s: not found\n",
-			program_name, command);
+			program_name, argv[0]);
 		free(full_path);
+		free(argv);
 		_exit(127);
 	}
 
-	free(full_path);
 	return (get_exit_status(pid));
+}
+
+/**
+ * execute_command - Execute a command with arguments
+ * @command: Command string entered by the user
+ * @program_name: Shell program name
+ *
+ * Return: Exit status of the command
+ */
+int execute_command(char *command, char *program_name)
+{
+	char **argv;
+	char *full_path;
+	int status;
+
+	argv = tokenize(command);
+	if (argv == NULL)
+		return (1);
+
+	if (argv[0] == NULL)
+	{
+		free(argv);
+		return (0);
+	}
+
+	full_path = find_path(argv[0]);
+	if (full_path == NULL)
+	{
+		fprintf(stderr, "%s: 1: %s: not found\n",
+			program_name, argv[0]);
+		free(argv);
+		return (127);
+	}
+
+	status = run_command(argv, full_path, program_name);
+
+	free(full_path);
+	free(argv);
+
+	return (status);
 }

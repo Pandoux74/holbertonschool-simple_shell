@@ -14,5 +14,6 @@ extern char **environ;
 int execute_command(char *command, char *program_name);
 char *get_path(void);
 char *find_path(char *command);
+char **tokenize(char *line);
 
 #endif
