@@ -7,9 +7,12 @@
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <errno.h>
+#include <string.h>
 
 extern char **environ;
 
 int execute_command(char *command, char *program_name);
+char *get_path(void);
+char *find_path(char *command);
 
 #endif
